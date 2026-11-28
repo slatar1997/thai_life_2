@@ -1,5 +1,5 @@
-const release = "83e537c89850879816ab";
-const files = ["assets/index-DnmBv3LR.js","assets/index-sqnvY9-2.css","assets/react-NeFdOucu.js","index.html"];
+const release = "4fcef478310218740b77";
+const files = ["assets/index-BIq3qeMT.js","assets/index-CL-kdtq9.css","assets/react-NeFdOucu.js","index.html","play.html"];
 const scope = self.registration.scope;
 const cachePrefix = `thai-life:${scope}:`;
 const cacheName = cachePrefix + release;
@@ -11,6 +11,7 @@ self.addEventListener('install', event => {
     const cache = await caches.open(cacheName);
     try {
       await cache.addAll([...urls].map(url => new Request(url, { cache: 'reload' })));
+      await self.skipWaiting();
     } catch (error) {
       await caches.delete(cacheName);
       throw error;
@@ -32,10 +33,18 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   url.search = '';
-  const entryRequest = request.mode === 'navigate' && (url.href === scope || url.href === entry);
+  const entryRequest = request.mode === 'navigate' && (url.href === scope || url.href === entry ||
+    (url.href === new URL('play.html', scope).href && urls.has(url.href)));
   if (!entryRequest && !urls.has(request.url)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    return await cache.match(entryRequest ? entry : request) ?? fetch(request);
+    if (!entryRequest) return await cache.match(request) ?? fetch(request);
+    try {
+      const online = await fetch(new Request(request, { cache: 'no-cache' }));
+      if (online.ok) return online;
+      return await cache.match(entry) ?? online;
+    } catch {
+      return await cache.match(entry) ?? Response.error();
+    }
   })());
 });
