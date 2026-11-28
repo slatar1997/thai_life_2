@@ -1,5 +1,5 @@
-const release = "7a6d3ac0f831a95d9bcc";
-const files = ["assets/index-ChPiWVME.css","assets/index-qJJflJyG.js","assets/react-NeFdOucu.js","index.html","play.html"];
+const release = "de139f827873c378c5cd";
+const files = ["assets/index-C6TmUvs4.js","assets/index-ChPiWVME.css","assets/react-NeFdOucu.js","index.html","play.html"];
 const scope = self.registration.scope;
 const cachePrefix = `thai-life:${scope}:`;
 const cacheName = cachePrefix + release;
